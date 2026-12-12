@@ -12,7 +12,7 @@ export function Skeleton({ count = 3, height = 180 }) {
 export function ApiError() {
   return (
     <p className="api-error">
-      We couldn't load this section. Check that the Django server is running on port 8000, then refresh.
+      We couldn't load this section. Please refresh in a moment.
     </p>
   )
 }
