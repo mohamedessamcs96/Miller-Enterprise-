@@ -4,7 +4,7 @@ The company website (React) and its API and admin (Django), built from the
 2026 company profile and the brand and launch kit.
 
 ```
-backend/    Django 6 + Django REST Framework (API, admin, Milson)
+backend/    Django 5.2 + Django REST Framework (API, admin, Milson)
 frontend/   React 19 + Vite + Framer Motion (the website)
 dev.sh      starts both for local development
 scripts/    setup.sh (first time), run.sh (start), pull.sh (update after git pull)
