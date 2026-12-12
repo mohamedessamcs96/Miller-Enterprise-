@@ -8,11 +8,13 @@ export async function api(path, { method = 'GET', body } = {}) {
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   })
-  const data = await res.json().catch(() => ({}))
+  const data = await res.json().catch(() => null)
+  // A page that is not JSON (for example the site's own index.html, when VITE_API_URL is missing) is an error, not data.
+  if (data === null && res.ok) throw new Error('The server did not answer. Please try again in a moment.')
   if (!res.ok) {
-    const err = new Error(data.detail || 'Something went wrong. Please try again.')
+    const err = new Error(data?.detail || 'Something went wrong. Please try again.')
     err.status = res.status
-    err.fields = data
+    err.fields = data || {}
     throw err
   }
   return data
