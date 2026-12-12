@@ -7,6 +7,7 @@ The company website (React) and its API and admin (Django), built from the
 backend/    Django 6 + Django REST Framework (API, admin, Milson)
 frontend/   React 19 + Vite + Framer Motion (the website)
 dev.sh      starts both for local development
+scripts/    setup.sh (first time), run.sh (start), pull.sh (update after git pull)
 ```
 
 ## First-time setup
