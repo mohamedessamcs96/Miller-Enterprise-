@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .sch-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 22px; }
+  .sch-top a { padding: 7px 14px; border: 1px solid var(--hairline-color); border-radius: 999px; }
+  .sch-count { padding: 7px 14px; border-radius: 999px; font-weight: 600; }
+  .sch-day { margin-bottom: 22px; }
+  .sch-day h2 { font-size: 1rem; margin: 0 0 10px; }
+  .sch-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .sch-slot { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hairline-color); font-size: 0.85rem; line-height: 1.45; }
+  .sch-slot b { display: block; font-size: 0.95rem; }
+  .s-free { background: #eef8ee; border-color: #b7dfb7; }
+  .s-booked { background: #fde9e0; border-color: #e8602c; }
+  .s-busy { background: #f0f0f0; color: #777; }
+  .s-too-soon { background: #fafafa; color: #999; }
+  .sch-note { color: var(--body-quiet-color); margin-bottom: 18px; }
+</style>
+{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> › <a href="{{ links.calls }}">Booked calls</a> › Schedule</div>{% endblock %}
+{% block content %}
+<div class="sch-top">
+  <span class="sch-count s-free">{{ counts.free }} free</span>
+  <span class="sch-count s-booked">{{ counts.booked }} booked</span>
+  {% if google %}<span class="sch-count s-busy">{{ counts.busy }} busy in Google Calendar</span>{% endif %}
+  <a href="{{ links.hours }}">Edit weekly hours</a>
+  <a href="{{ links.days_off }}">Add a day off</a>
+  <a href="{{ links.settings }}">Booking settings</a>
+  <a href="{{ links.calls }}">Upcoming calls list</a>
+</div>
+<p class="sch-note">All times are Cairo time. Google Calendar: {% if google %}connected, so each call gets its own Meet link and invite.{% else %}not connected, so calls use the fallback Meet link from Booking settings.{% endif %}</p>
+{% for day, day_slots in days %}
+  <div class="sch-day">
+    <h2>{% if day == today %}Today · {% elif day == tomorrow %}Tomorrow · {% endif %}{{ day|date:"l j F" }}</h2>
+    <div class="sch-slots">
+      {% for s in day_slots %}
+        <div class="sch-slot s-{{ s.state }}">
+          <b>{{ s.start|date:"H:i" }}–{{ s.end|date:"H:i" }}</b>
+          {% if s.state == "booked" %}
+            <a href="{% url 'admin:leads_bookingrequest_change' s.booking.pk %}">{{ s.booking.name }} · {{ s.booking.company }}</a>
+            {% if s.booking.meet_link %}<br><a href="{{ s.booking.meet_link }}" target="_blank" rel="noreferrer">Join Meet</a>{% endif %}
+          {% elif s.state == "free" %}Free
+          {% elif s.state == "busy" %}Busy in your calendar
+          {% else %}Too soon to book{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% empty %}
+  <p>No hours set for the next days. <a href="{{ links.hours }}">Add weekly hours</a>.</p>
+{% endfor %}
+{% endblock %}

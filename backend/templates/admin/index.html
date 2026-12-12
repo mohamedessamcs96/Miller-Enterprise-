@@ -1,0 +1,24 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% load miller_admin %}
+{% upcoming_calls as calls %}
+<div class="module" style="margin-bottom:24px">
+  <h2>Your next calls</h2>
+  <div style="padding:14px 16px">
+    {% for b in calls %}
+      <p style="margin:0 0 8px"><strong>{{ b.slot_start|date:"D j M, H:i" }}</strong> ·
+        <a href="{% url 'admin:leads_bookingrequest_change' b.pk %}">{{ b.name }} · {{ b.company }}</a>
+        {% if b.meet_link %} · <a href="{{ b.meet_link }}" target="_blank" rel="noreferrer">Join Meet</a>{% endif %}</p>
+    {% empty %}
+      <p style="margin:0 0 8px">No calls booked yet.</p>
+    {% endfor %}
+    <p style="margin:12px 0 0">
+      <a class="button" href="{% url 'admin:leads_schedule' %}" style="padding:8px 14px">Open the schedule</a>
+      &nbsp;<a href="{% url 'admin:leads_weeklyhours_changelist' %}">Weekly hours</a>
+      · <a href="{% url 'admin:leads_dayoff_changelist' %}">Days off</a>
+      · <a href="{% url 'admin:leads_bookingsettings_changelist' %}">Booking settings</a>
+    </p>
+  </div>
+</div>
+{{ block.super }}
+{% endblock %}
