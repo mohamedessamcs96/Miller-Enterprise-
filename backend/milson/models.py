@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -23,6 +24,9 @@ class Project(models.Model):
     budget = models.CharField(max_length=10, choices=BUDGETS, default="free")
     step = models.PositiveSmallIntegerField(default=1, help_text="Last step the team reached (1-7).")
     email = models.EmailField(blank=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name="projects", help_text="Empty for a visitor who has not signed up yet.")
+    checks = models.JSONField(default=dict, blank=True, help_text="Ticked items in the guide, for progress tracking.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

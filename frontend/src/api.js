@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
 
-const BASE = import.meta.env.VITE_API_URL || '/api'
+import { getToken } from './auth.js'
+
+export const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 export async function api(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${BASE}${path}`, {
+  const token = getToken()
+  const headers = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Token ${token}`
+  const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   })
+  if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   // A page that is not JSON (for example the site's own index.html, when VITE_API_URL is missing) is an error, not data.
   if (data === null && res.ok) throw new Error('The server did not answer. Please try again in a moment.')

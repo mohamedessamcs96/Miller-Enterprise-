@@ -1,14 +1,19 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, serializers
-from rest_framework.exceptions import Throttled
+from rest_framework.exceptions import PermissionDenied, Throttled
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.throttling import ScopedRateThrottle
 
-from . import chat, guide
+from . import chat, guide, ideas
 from .models import Project
 from .serializers import ProjectSerializer
+
+
+def _owner(request):
+    return request.user if request.user.is_authenticated else None
 
 
 class ProjectCreateView(generics.CreateAPIView):
@@ -18,13 +23,62 @@ class ProjectCreateView(generics.CreateAPIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "milson"
 
+    def perform_create(self, serializer):
+        serializer.save(owner=_owner(self.request))
+
+
+class IdeaSerializer(serializers.Serializer):
+    idea = serializers.CharField(min_length=8, max_length=600)
+
+
+class QuickProjectView(APIView):
+    """One sentence in, a full 7-step plan out. Saved to the account when signed in."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "milson"
+
+    def post(self, request):
+        data = IdeaSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        fields, source = ideas.draft(data.validated_data["idea"].strip())
+        project = ProjectSerializer(data=dict(fields, stack="django", host="pythonanywhere", budget="free"),
+                                    context={"request": request})
+        if not project.is_valid():  # an odd AI draft: fall back to the template
+            fields, source = ideas._template(data.validated_data["idea"].strip()), "template"
+            project = ProjectSerializer(data=dict(fields, stack="django", host="pythonanywhere", budget="free"),
+                                        context={"request": request})
+            project.is_valid(raise_exception=True)
+        project.save(owner=_owner(request))
+        return Response(dict(project.data, source=source), status=201)
+
 
 class ProjectDetailView(generics.RetrieveUpdateAPIView):
-    """Anyone with the link can open and update the project (no delete)."""
+    """Anyone with the link can open it. Only the owner can change a saved project."""
 
     queryset = Project.objects.all()
     serializer_class = ProjectSerializer
     http_method_names = ["get", "patch", "head", "options"]
+
+    def perform_update(self, serializer):
+        project = serializer.instance
+        if project.owner_id and project.owner_id != self.request.user.id:
+            raise PermissionDenied("Only the person who saved this plan can change it.")
+        serializer.save()
+
+
+class ClaimProjectView(APIView):
+    """Save a plan made before signing up to the signed-in account."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        project = get_object_or_404(Project, pk=pk)
+        if project.owner_id and project.owner_id != request.user.id:
+            raise PermissionDenied("This plan is already saved to another account.")
+        if not project.owner_id:
+            project.owner = request.user
+            project.save(update_fields=["owner", "updated_at"])
+        return Response(ProjectSerializer(project, context={"request": request}).data)
 
 
 def manifest_view(request, pk):

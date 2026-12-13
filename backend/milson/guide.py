@@ -144,17 +144,30 @@ def _feature_phrase(feature):
     return f[:1].lower() + f[1:] if f else f
 
 
+def _lower_start(text):
+    """'Every order...' -> 'every order...', but keep 'HR', 'iPhone' and names like 'Talabat'."""
+    t = text.strip().rstrip(".")
+    if len(t) > 1 and t[0].isupper() and t[1].islower() and t.split()[0] not in {"I"}:
+        return t[0].lower() + t[1:]
+    return t
+
+
+def _a(word):
+    return "an" if word[:1].lower() in "aeiou" else "a"
+
+
 def requirements(project):
-    users = _users(project)
+    users = [_lower_start(u) for u in _users(project)]
+    outcome = _lower_start(project.outcome)
     stories = []
     for i, feature in enumerate(project.features):
         user = users[i % len(users)]
         phrase = _feature_phrase(feature)
         stories.append({
             "id": f"US-{i + 1}",
-            "story": f"As a {user}, I want to {phrase}, so that {project.outcome.rstrip('.')}.",
+            "story": f"As {_a(user)} {user}, I want to {phrase}, so that {outcome}.",
             "done_when": [
-                f"A {user} can {phrase} without help, on the first try.",
+                f"{_a(user).capitalize()} {user} can {phrase} without help, on the first try.",
                 "It works on a phone and on a laptop.",
                 "Mistakes show a clear message, not an error page.",
             ],

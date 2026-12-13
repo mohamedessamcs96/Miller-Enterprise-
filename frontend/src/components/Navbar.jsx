@@ -4,11 +4,14 @@ import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-
 import Logo from './Logo.jsx'
 import Icon from './Icon.jsx'
 import { NAV } from '../nav.js'
+import { useAuth } from '../auth.js'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const auth = useAuth()
+  const account = auth ? { to: '/account', label: 'My projects' } : { to: '/signin', label: 'Sign in' }
   const [menuPath, setMenuPath] = useState(pathname)
   if (menuPath !== pathname) {
     setMenuPath(pathname)
@@ -39,6 +42,9 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+        <NavLink to={account.to} className="nav-account">
+          <Icon name="user" size={16} /> {account.label}
+        </NavLink>
         <Link to="/book" className="btn btn-orange btn-sm nav-cta">Book a call</Link>
         <button className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
           <Icon name={open ? 'close' : 'menu'} />
@@ -48,7 +54,7 @@ export default function Navbar() {
         {open && (
           <motion.div className="mobile-menu" initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-            {[...NAV, { to: '/book', label: 'Book a call' }].map((n, i) => (
+            {[...NAV, account, { to: '/book', label: 'Book a call' }].map((n, i) => (
               <motion.div key={n.to} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.04 * i }}>
                 <NavLink to={n.to} end={n.to === '/'}>{n.label}</NavLink>

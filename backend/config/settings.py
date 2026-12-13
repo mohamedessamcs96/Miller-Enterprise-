@@ -29,7 +29,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",
     "corsheaders",
+    "accounts",
     "content",
     "leads",
     "askmiller",
@@ -94,8 +96,11 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    # The site and the API live on different domains, so the browser sends a token, not a cookie.
+    "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.auth.OptionalTokenAuthentication"],
     "DEFAULT_THROTTLE_RATES": {
         "leads": "20/hour",
+        "auth": "20/hour",
         "askmiller": os.getenv("ASK_MILLER_DAILY_LIMIT", "5") + "/day",
         "milson": "20/day",
         "milson_chat": os.getenv("MILSON_CHAT_DAILY_LIMIT", "60") + "/day",

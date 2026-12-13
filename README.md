@@ -89,11 +89,20 @@ publish the app (it only asks for calendar access) to keep it working.
 ## Milson, the build guide
 
 Milson (the name comes from Miller) is the logo as a character, and a chat agent.
-At `/milson` it asks one simple question first: **just an idea, already started,
-or stuck?**
+At `/milson` it always opens with the same fixed message: why it is different from
+other AI agents (it follows the software engineering steps, starting from where the
+team is). Then:
 
-- **Just an idea:** six short questions, one at a time (problem, users, outcome,
-  features, data, name), then it makes the project plan and walks through it in the chat.
+- **Visitors (not signed in):** "What's your idea? One sentence is enough", with
+  examples (a food delivery app like Talabat, ship tracking, shop stock, school
+  homework). Milson answers with a first look at the plan and a picture of the full
+  plan window, locked. To open all 7 steps they create a free account (or book a call);
+  the plan they made is saved to the new account.
+- **Signed in:** "Just an idea, already started, or stuck?" An idea becomes a full
+  plan, saved to **My projects** (`/account`), which tracks the step and ticked items
+  for every project.
+- **One sentence to a plan:** with `GEMINI_API_KEY`, Gemini fills in users, features
+  and data. Without it (or if it fails), a matching template is used.
 - **Already started / stuck:** "Which step?", then "What happened?", then an answer.
 - **Any time:** the team can type any question. With `GEMINI_API_KEY` set, Gemini
   answers as Milson (short, simple, one next action, one question back), using the
@@ -146,6 +155,14 @@ Follows the "build it safely" notes in the launch kit:
 | POST | `/api/milson/projects/` | Start a project; returns it with the 7-step guide |
 | GET, PATCH | `/api/milson/projects/<id>/` | Open or update a project (step, stack, host…) |
 | GET | `/api/milson/projects/<id>/manifest/` | Download MILSON.md |
+| POST | `/api/milson/quick/` | `{"idea": "A food delivery app like Talabat"}` makes a full plan from one sentence |
+| POST | `/api/milson/projects/<id>/claim/` | Save a plan made before signing up to your account |
+| POST | `/api/auth/register/`, `/api/auth/login/` | Create an account or sign in; returns a token (20 per hour per visitor) |
+| POST | `/api/auth/logout/` | Sign out (deletes the token) |
+| GET | `/api/auth/me/` | You and your projects, with progress |
+
+Signed-in calls send `Authorization: Token <token>`. Only the owner can change a saved
+plan; anyone with the link can read it. Accounts are listed in the admin under **Users**.
 
 ## Tests and checks
 

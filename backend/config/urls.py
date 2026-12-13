@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from accounts import views as accounts
 from askmiller.views import AskView, SendIdeasView
 from content import views as content
 from leads.views import BookingRequestCreateView, SlotsView
@@ -25,7 +26,13 @@ urlpatterns = [
     path("api/ask-miller/", AskView.as_view(), name="ask-miller"),
     path("api/ask-miller/<uuid:pk>/email/", SendIdeasView.as_view(), name="ask-miller-email"),
     path("api/milson/chat/", milson.ChatView.as_view(), name="milson-chat"),
+    path("api/auth/register/", accounts.RegisterView.as_view(), name="register"),
+    path("api/auth/login/", accounts.LoginView.as_view(), name="login"),
+    path("api/auth/logout/", accounts.LogoutView.as_view(), name="logout"),
+    path("api/auth/me/", accounts.MeView.as_view(), name="me"),
+    path("api/milson/quick/", milson.QuickProjectView.as_view(), name="milson-quick"),
     path("api/milson/projects/", milson.ProjectCreateView.as_view(), name="milson-create"),
+    path("api/milson/projects/<uuid:pk>/claim/", milson.ClaimProjectView.as_view(), name="milson-claim"),
     path("api/milson/projects/<uuid:pk>/", milson.ProjectDetailView.as_view(), name="milson-project"),
     path("api/milson/projects/<uuid:pk>/manifest/", milson.manifest_view, name="milson-manifest"),
 ]

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import MillerAvatar from '../components/MillerAvatar.jsx'
 import Typed from '../components/Typed.jsx'
 import Icon from '../components/Icon.jsx'
 import { ToolLogo } from '../components/ToolLogos.jsx'
-import { api } from '../api.js'
+import { API_BASE, api } from '../api.js'
+import { useAuth } from '../auth.js'
 
 const STEP_NAMES = ['Requirements', 'UI design', 'Plan', 'Architecture', 'Build with AI', 'Test & review', 'Deploy']
 
@@ -65,14 +66,55 @@ const WHERE = [
 ]
 const STEP_CHIPS = STEP_NAMES.map((name, i) => ({ label: `${i + 1}. ${name}`, value: i + 1 }))
 
-const QUESTIONS = [
-  ['problem', "What's slow, manual or messy in your team today? One or two sentences is enough."],
-  ['users', 'Who will use it? For example: receptionist, clinic manager.'],
-  ['outcome', "When it works, what's better? For example: no patient is forgotten."],
-  ['features', "What must it do? Put each thing on its own line, or separate them with commas. Start each with a verb, like 'Book an appointment'."],
-  ['data', 'What does it keep track of? For example: Patient, Doctor, Appointment.'],
-  ['name', 'Last one: give it a short name.'],
-]
+const EXAMPLES = [
+  'A food delivery app like Talabat',
+  'Live ship tracking for our shipping company',
+  'Stock and orders for our 3 shops',
+  'Homework and grades for our school',
+].map((x) => ({ label: x, value: 'example', idea: x }))
+
+/** Always the same first words: why Milson is not just another AI agent. */
+const WHY = "Hi, I'm Milson. I'm not like other AI agents. Most agents jump straight into writing code, and you end up with an app nobody planned, tested or can fix. I work the way real software teams work: first I find out where you are today, then I walk your team through the 7 engineering steps in order: requirements, UI design, plan, architecture, build with AI agents, test and review, and deploy. Every step ends with something you can check, so nothing gets skipped and you always know what's next."
+
+const ASK_IDEA = "So, what's your idea? One sentence is enough, in English or Arabic. For example: a food delivery app like Talabat."
+
+const manifestUrl = (id) => `${API_BASE}/milson/projects/${id}/manifest/`
+
+/** A small picture of the full plan window: what the team opens next. */
+function PlanPreview({ project, locked }) {
+  const [one, two, three] = project.guide.steps
+  return (
+    <div className="window" aria-label={`Preview of the plan for ${project.name}`}>
+      <div className="window-bar"><i /><i /><i /><span>Milson · {project.name}</span></div>
+      <div className="window-body">
+        <ol className="window-steps">
+          {STEP_NAMES.map((n, i) => <li key={n} className={i === 0 ? 'now' : ''}><span>{i + 1}</span><em>{n}</em></li>)}
+        </ol>
+        <p className="window-title">1. Requirements</p>
+        {one.output.stories.slice(0, 2).map((st) => (
+          <div key={st.id} className="window-card"><b>{st.id}</b> {st.story}</div>
+        ))}
+        <div className={locked ? 'window-locked' : ''}>
+          <p className="window-title">2. Screens to draw</p>
+          <div className="window-screens">
+            {two.output.screens.slice(0, 4).map((sc) => <span key={sc.name}><i />{sc.name}</span>)}
+          </div>
+          <p className="window-title">3. First sprint</p>
+          {three.output.tickets.filter((t) => t.sprint === 1).slice(0, 3).map((t) => (
+            <div key={t.id} className="window-card window-ticket"><b>{t.id}</b> {t.title}</div>
+          ))}
+        </div>
+        {locked && (
+          <div className="window-lock">
+            <Icon name="lock" size={22} />
+            <strong>Steps 2 to 7 are ready</strong>
+            <span>Create a free account to open them and track your progress.</span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /** The 3 most useful lines of a step, for the chat. */
 function stepLines(step) {
@@ -90,13 +132,16 @@ function stepLines(step) {
 let nextId = 1
 
 /** First words: a new visitor, or a team coming back. */
-function firstMessage(s) {
+function firstMessages(s, signedIn) {
   const m = { id: nextId++, from: 'milson', done: false }
   if (!s.step) {
-    return { ...m, chips: WHERE, text: "Hi, I'm Milson. I help teams on planet Miller build their own software, from the first idea to an app that's online. Quick question first: where are you now?" }
+    const ask = signedIn
+      ? { text: 'Quick question first: where are you now?', chips: WHERE }
+      : { text: ASK_IDEA, chips: [...EXAMPLES, { label: 'I already started', value: 'started' }, { label: "I'm stuck", value: 'stuck' }] }
+    return [{ ...m, text: WHY }, { id: nextId++, from: 'milson', done: false, ...ask }]
   }
   const where = `step ${s.step}, ${STEP_NAMES[s.step - 1]}${s.name ? `, for "${s.name}"` : ''}`
-  return {
+  return [{
     ...m,
     text: `Welcome back! Last time you were on ${where}. How is it going?`,
     chips: [
@@ -104,15 +149,15 @@ function firstMessage(s) {
       { label: "I'm stuck", value: 'stuck-here' },
       { label: 'Start something new', value: 'new' },
     ],
-  }
+  }]
 }
 
 function Chat() {
+  const auth = useAuth()
   const [session, setSession] = useState(loadSession)
   const [project, setProject] = useState(null)
-  const [messages, setMessages] = useState(() => [firstMessage(loadSession())])
-  const [mode, setMode] = useState({ name: 'start' })
-  const [answers, setAnswers] = useState({})
+  const [messages, setMessages] = useState(() => firstMessages(loadSession(), !!auth))
+  const [mode, setMode] = useState(() => (auth || loadSession().step ? { name: 'start' } : { name: 'idea' }))
   const [draft, setDraft] = useState('')
   const [thinking, setThinking] = useState(false)
   const log = useRef(null)
@@ -132,11 +177,16 @@ function Chat() {
     return next
   })
 
-  // A team coming back: load its plan so the steps can be shown again.
+  // A team coming back: load its plan so the steps can be shown again,
+  // and save it to the account if they signed up since.
   useEffect(() => {
     const id = loadSession().projectId
-    if (id) api(`/milson/projects/${id}/`).then(setProject).catch(() => {})
-  }, [])
+    if (!id) return
+    api(`/milson/projects/${id}/`)
+      .then((p) => (auth && !p.owned ? api(`/milson/projects/${id}/claim/`, { method: 'POST' }) : p))
+      .then(setProject)
+      .catch(() => {})
+  }, [auth])
 
   useEffect(() => {
     const el = log.current
@@ -182,33 +232,49 @@ function Chat() {
     }
   }
 
-  const createProject = async (all) => {
+  const quickPlan = async (idea) => {
     setThinking(true)
-    const split = (v, re) => v.split(re).map((x) => x.trim()).filter(Boolean)
     try {
-      const p = await api('/milson/projects/', {
-        method: 'POST',
-        body: { ...all, features: split(all.features, /\n|,/), data: split(all.data, /\n|,/), stack: 'django', host: 'pythonanywhere', budget: 'free' },
-      })
+      const [p] = await Promise.all([
+        api('/milson/quick/', { method: 'POST', body: { idea } }),
+        new Promise((r) => setTimeout(r, 900)),
+      ])
       setProject(p)
       remember({ projectId: p.id, name: p.name, step: 1 })
       setMode({ name: 'chat' })
-      say(`Your plan for "${p.name}" is ready: user stories, screens, tickets, a data model, prompts for your AI agent, tests and deploy steps. Let's go one step at a time.`, {
+      const [one, two, three] = p.guide.steps
+      const sprint = three.output.sprints[0]
+      const summary = [
+        `Here's a first look at "${p.name}".`,
+        `Who uses it: ${p.users}.`,
+        `What version 1 does:\n${p.features.slice(0, 4).map((f) => `• ${f}`).join('\n')}`,
+        `First user story: ${one.output.stories[0].story}`,
+        `Screens to draw: ${two.output.screens.slice(0, 4).map((x) => x.name).join(', ')}.`,
+        `Sprint 1 goal: ${sprint.goal}`,
+      ].join('\n\n')
+      if (!auth) {
+        const back = encodeURIComponent(`/milson/${p.id}`)
+        say(`${summary}\n\nThat's only the start. Your full 7-step plan is ready in the next window: create a free account to open it, save it and track every step.`, {
+          preview: p,
+          links: [
+            { label: 'Create a free account', to: `/register?claim=${p.id}&next=${back}`, primary: true },
+            { label: 'I already have an account', to: `/signin?claim=${p.id}&next=${back}` },
+            { label: 'Or book a free call', to: '/book' },
+          ],
+        })
+        return
+      }
+      say(`${summary}\n\nYour full plan is saved to your account. Let's go one step at a time.`, {
         links: [
           { label: 'Open your full plan', to: `/milson/${p.id}` },
-          { label: 'Download MILSON.md', href: `/api/milson/projects/${p.id}/manifest/` },
+          { label: 'Download MILSON.md', href: manifestUrl(p.id) },
         ],
       })
       presentStep(p, 1)
     } catch (err) {
-      const field = err.fields && Object.keys(err.fields)[0]
-      const q = QUESTIONS.findIndex(([k]) => k === field)
-      if (q !== -1) {
-        say(`${err.fields[field][0]} ${QUESTIONS[q][1]}`)
-        setMode({ name: 'idea', q, retry: true })
-      } else {
-        say(err.message)
-      }
+      say(err.fields?.idea ? `${[].concat(err.fields.idea)[0]} Tell me a bit more about your idea.` : err.message,
+        err.status === 429 ? { links: [{ label: 'Book a free call', to: '/book' }] } : {})
+      setMode({ name: 'idea' })
     } finally {
       setThinking(false)
     }
@@ -233,9 +299,10 @@ function Chat() {
       return
     }
     if (v === 'idea') {
-      setAnswers({})
-      setMode({ name: 'idea', q: 0 })
-      say(`Let's turn it into a plan. I'll ask ${QUESTIONS.length} short questions. ${QUESTIONS[0][1]}`)
+      setMode({ name: 'idea' })
+      say(ASK_IDEA, { chips: EXAMPLES })
+    } else if (v === 'example') {
+      quickPlan(chip.idea)
     } else if (v === 'started') {
       setMode({ name: 'pick-step', purpose: 'started' })
       say('Great, you already started. Which step are you on?', { chips: STEP_CHIPS })
@@ -254,8 +321,13 @@ function Chat() {
       saveSession({})
       setSession({})
       setProject(null)
-      setMode({ name: 'start' })
-      say('Fresh start. Where are you now?', { chips: WHERE })
+      if (auth) {
+        setMode({ name: 'start' })
+        say('Fresh start. Where are you now?', { chips: WHERE })
+      } else {
+        setMode({ name: 'idea' })
+        say(ASK_IDEA, { chips: EXAMPLES })
+      }
     }
   }
 
@@ -266,20 +338,11 @@ function Chat() {
     setDraft('')
     you(text)
     if (mode.name === 'idea') {
-      const [key] = QUESTIONS[mode.q]
-      if (text.length < 3) {
-        say(`A little more, please. ${QUESTIONS[mode.q][1]}`)
+      if (text.length < 8) {
+        say('A little more, please. What should it do, and for whom? For example: a food delivery app like Talabat.')
         return
       }
-      const all = { ...answers, [key]: text }
-      setAnswers(all)
-      const q = mode.retry ? QUESTIONS.length : mode.q + 1
-      if (q < QUESTIONS.length) {
-        setMode({ name: 'idea', q })
-        say(QUESTIONS[q][1])
-      } else {
-        createProject(all)
-      }
+      quickPlan(text)
       return
     }
     if (mode.name === 'start' || mode.name === 'pick-step') {
@@ -289,7 +352,7 @@ function Chat() {
     askChat(text)
   }
 
-  const placeholder = mode.name === 'idea' ? 'Type your answer…' : 'Ask Milson anything, or answer here…'
+  const placeholder = mode.name === 'idea' ? 'Your idea in one sentence…' : 'Ask Milson anything, or answer here…'
 
   return (
     <section className="container chat-page">
@@ -304,6 +367,9 @@ function Chat() {
             {STEP_NAMES.map((n, i) => <li key={n} className={i + 1 < session.step ? 'done' : i + 1 === session.step ? 'now' : ''} title={n} />)}
           </ol>
         )}
+        {auth
+          ? <Link className="link-arrow small" to="/account">My projects <Icon name="arrow" size={14} /></Link>
+          : <p className="small chat-note"><Link to="/register">Create a free account</Link> to save your plans and track them.</p>}
         <p className="muted small chat-note">Please don't paste private data such as customer names, phone numbers, passwords or keys.</p>
       </aside>
 
@@ -311,15 +377,23 @@ function Chat() {
         <div className="chat-log" ref={log} aria-live="polite">
           <AnimatePresence initial={false}>
             {visible.map((m, i) => (
-              <motion.div key={m.id} className={`bubble bubble-${m.from}`}
+              <motion.div key={m.id} className={`bubble bubble-${m.from}${m.preview ? ' bubble-wide' : ''}`}
                 initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
                 <p>{m.from === 'milson' && i === typingIndex ? <Typed text={m.text} onDone={() => markDone(m.id)} /> : m.text}</p>
+                {m.done && m.preview && (
+                  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                    <p className="small muted window-caption">The next window: your full plan</p>
+                    <PlanPreview project={m.preview} locked />
+                  </motion.div>
+                )}
                 {m.done && m.links && (
                   <div className="bubble-links">
-                    {m.links.map((l) => l.to
+                    {m.links.map((l) => l.primary
+                      ? <Link key={l.label} to={l.to} className="btn btn-orange btn-sm">{l.label} <Icon name="arrow" size={16} /></Link>
+                      : l.to
                       ? <Link key={l.label} to={l.to} className="link-arrow small">{l.label} <Icon name="arrow" size={14} /></Link>
-                      : <a key={l.label} href={l.href} download className="link-arrow small">{l.label} <Icon name="arrow" size={14} /></a>)}
+                        : <a key={l.label} href={l.href} download className="link-arrow small">{l.label} <Icon name="arrow" size={14} /></a>)}
                   </div>
                 )}
               </motion.div>
@@ -342,7 +416,7 @@ function Chat() {
           <textarea rows={2} value={draft} maxLength={2000} placeholder={placeholder} aria-label="Your message"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !(mode.name === 'idea' && QUESTIONS[mode.q]?.[0] === 'features')) {
+              if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
                 e.currentTarget.form.requestSubmit()
               }
@@ -358,16 +432,19 @@ function Chat() {
 
 /* ---------- Guide: one step at a time ---------- */
 
-function useChecks(id) {
+/** Ticked items: kept in the browser, and on the account when the plan is yours. */
+function useChecks(id, project, onSave) {
   const key = `milson-checks-${id}`
-  const [checks, setChecks] = useState(() => {
+  const [local, setLocal] = useState(() => {
     try { return JSON.parse(localStorage.getItem(key)) || {} } catch { return {} }
   })
-  const toggle = (k) => setChecks((c) => {
-    const next = { ...c, [k]: !c[k] }
+  const checks = { ...(project?.checks || {}), ...local }
+  const toggle = (k) => {
+    const next = { ...checks, [k]: !checks[k] }
+    setLocal(next)
     localStorage.setItem(key, JSON.stringify(next))
-    return next
-  })
+    if (project?.mine) onSave({ checks: next })
+  }
   return [checks, toggle]
 }
 
@@ -559,27 +636,33 @@ function Choice({ project, name, label, onSave }) {
 }
 
 function Guide({ id }) {
+  const auth = useAuth()
+  const navigate = useNavigate()
   const [project, setProject] = useState(null)
   const [error, setError] = useState(null)
   const [view, setView] = useState(1)
   const [dir, setDir] = useState(1)
-  const checks = useChecks(id)
 
   useEffect(() => {
     let live = true
     api(`/milson/projects/${id}/`)
-      .then((p) => { if (live) { setProject(p); setView(p.step) } })
+      // Signed in and the plan is nobody's yet: save it to this account.
+      .then((p) => (auth && !p.owned ? api(`/milson/projects/${id}/claim/`, { method: 'POST' }) : p))
+      .then((p) => { if (live) { setProject(p); setView((v) => (v === 1 ? p.step : v)) } })
       .catch((err) => live && setError(err))
     return () => { live = false }
-  }, [id])
+  }, [id, auth])
 
   const save = async (patch) => {
+    // Someone else's shared plan: they can read it, but changes stay in this browser.
+    if (!project?.mine) return
     try {
       setProject(await api(`/milson/projects/${id}/`, { method: 'PATCH', body: patch }))
-    } catch (err) {
-      setError(err)
+    } catch {
+      /* keep going: the step is still shown, only saving failed */
     }
   }
+  const checks = useChecks(id, project, save)
 
   const go = (n) => {
     setDir(n > view ? 1 : -1)
@@ -608,10 +691,29 @@ function Guide({ id }) {
     )
   }
 
+  if (!auth) {
+    const back = encodeURIComponent(`/milson/${id}`)
+    const claim = project.owned ? '' : `claim=${id}&`
+    return (
+      <section className="container chat-page">
+        <MilsonSide say={`Your plan for "${project.name}" is ready, all 7 steps. Create a free account to open it and track your progress.`} />
+        <div className="milson-main gate">
+          <PlanPreview project={project} locked />
+          <div className="hero-actions">
+            <button type="button" className="btn btn-orange" onClick={() => navigate(`/register?${claim}next=${back}`)}>
+              Create a free account <Icon name="arrow" size={18} />
+            </button>
+            <Link className="btn btn-ghost" to={`/signin?${claim}next=${back}`}>Sign in</Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   const steps = project.guide.steps
   const step = steps[view - 1]
   const last = view === steps.length
-  const manifestUrl = `/api/milson/projects/${id}/manifest/`
+  const manifest = manifestUrl(id)
   const [c, toggle] = checks
 
   return (
@@ -621,12 +723,13 @@ function Guide({ id }) {
         <div className="milson-head">
           <div>
             <p className="eyebrow">{project.name}</p>
-            <p className="muted small">Step {view} of {steps.length}</p>
+            <p className="muted small">Step {view} of {steps.length}{!project.mine && ' · shared with you, read only'}</p>
           </div>
           <div className="milson-head-actions">
             <Link className="btn btn-orange btn-sm" to="/milson">Talk to Milson</Link>
+            {project.mine && <Link className="btn btn-ghost btn-sm" to="/account">My projects</Link>}
             <CopyButton text={window.location.href} label="Copy link" />
-            <a className="btn btn-ghost btn-sm" href={manifestUrl} download>MILSON.md</a>
+            <a className="btn btn-ghost btn-sm" href={manifest} download>MILSON.md</a>
           </div>
         </div>
 
@@ -661,7 +764,7 @@ function Guide({ id }) {
                   <p>{steps[4].output.prompts[0].text}</p>
                 </div>
                 <div className="hero-actions">
-                  <a className="btn btn-orange" href={manifestUrl} download>Download MILSON.md <Icon name="arrow" size={18} /></a>
+                  <a className="btn btn-orange" href={manifest} download>Download MILSON.md <Icon name="arrow" size={18} /></a>
                   <Link className="btn btn-ghost" to="/book">Get a Miller coach for your team</Link>
                 </div>
               </div>
