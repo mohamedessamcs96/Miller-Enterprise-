@@ -96,8 +96,9 @@ team is). Then:
 - **Visitors (not signed in):** "What's your idea? One sentence is enough", with
   examples (a food delivery app like Talabat, ship tracking, shop stock, school
   homework). Milson answers with a first look at the plan and a picture of the full
-  plan window, locked. To open all 7 steps they create a free account (or book a call);
-  the plan they made is saved to the new account.
+  plan window, locked. That's all: the chat is closed until they sign in (also after a
+  refresh), and the chat API answers 401 without an account. To open all 7 steps they
+  sign in, or book a call to get an account; the plan they made is saved to it.
 - **Signed in:** "Just an idea, already started, or stuck?" An idea becomes a full
   plan, saved to **My projects** (`/account`), which tracks the step and ticked items
   for every project.
@@ -151,18 +152,23 @@ Follows the "build it safely" notes in the launch kit:
 | POST | `/api/bookings/` | Book a call: details plus `slot_start` (20 per hour per visitor) |
 | POST | `/api/ask-miller/` | `{"description": "..."}` returns three ideas |
 | POST | `/api/ask-miller/<id>/email/` | `{"email": "..."}` (not used by the site now) |
-| POST | `/api/milson/chat/` | `{"messages": [...], "step": 3, "project": "<id>"}` returns Milson's reply |
+| POST | `/api/milson/chat/` (signed in) | `{"messages": [...], "step": 3, "project": "<id>"}` returns Milson's reply |
 | POST | `/api/milson/projects/` | Start a project; returns it with the 7-step guide |
 | GET, PATCH | `/api/milson/projects/<id>/` | Open or update a project (step, stack, host…) |
 | GET | `/api/milson/projects/<id>/manifest/` | Download MILSON.md |
 | POST | `/api/milson/quick/` | `{"idea": "A food delivery app like Talabat"}` makes a full plan from one sentence |
 | POST | `/api/milson/projects/<id>/claim/` | Save a plan made before signing up to your account |
-| POST | `/api/auth/register/`, `/api/auth/login/` | Create an account or sign in; returns a token (20 per hour per visitor) |
+| POST | `/api/auth/login/` | `{"login": "<email or username>", "password": "..."}` returns a token (20 per hour per visitor) |
 | POST | `/api/auth/logout/` | Sign out (deletes the token) |
 | GET | `/api/auth/me/` | You and your projects, with progress |
 
 Signed-in calls send `Authorization: Token <token>`. Only the owner can change a saved
-plan; anyone with the link can read it. Accounts are listed in the admin under **Users**.
+plan; anyone with the link can read it.
+
+**Accounts are only made by you, in the admin.** There is no sign-up page. In
+`/admin/` → **Users** → **Add user**: set a username and password, save, then add
+the person's first name (shown on the site) and email. They sign in at `/signin`
+with the email or the username. To block someone, untick **Active**.
 
 ## Tests and checks
 

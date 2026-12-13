@@ -108,7 +108,7 @@ function PlanPreview({ project, locked }) {
           <div className="window-lock">
             <Icon name="lock" size={22} />
             <strong>Steps 2 to 7 are ready</strong>
-            <span>Create a free account to open them and track your progress.</span>
+            <span>Sign in to open them and track your progress.</span>
           </div>
         )}
       </div>
@@ -137,7 +137,7 @@ function firstMessages(s, signedIn) {
   if (!s.step) {
     const ask = signedIn
       ? { text: 'Quick question first: where are you now?', chips: WHERE }
-      : { text: ASK_IDEA, chips: [...EXAMPLES, { label: 'I already started', value: 'started' }, { label: "I'm stuck", value: 'stuck' }] }
+      : { text: ASK_IDEA, chips: EXAMPLES }
     return [{ ...m, text: WHY }, { id: nextId++, from: 'milson', done: false, ...ask }]
   }
   const where = `step ${s.step}, ${STEP_NAMES[s.step - 1]}${s.name ? `, for "${s.name}"` : ''}`
@@ -154,17 +154,19 @@ function firstMessages(s, signedIn) {
 
 function Chat() {
   const auth = useAuth()
-  const [session, setSession] = useState(loadSession)
+  // Visitors always start fresh: the intro and one idea. The chat itself needs an account.
+  const [session, setSession] = useState(() => (auth ? loadSession() : {}))
   const [project, setProject] = useState(null)
-  const [messages, setMessages] = useState(() => firstMessages(loadSession(), !!auth))
-  const [mode, setMode] = useState(() => (auth || loadSession().step ? { name: 'start' } : { name: 'idea' }))
+  const [messages, setMessages] = useState(() => firstMessages(auth ? loadSession() : {}, !!auth))
+  const [mode, setMode] = useState(() => (auth ? { name: 'start' } : { name: 'idea' }))
   const [draft, setDraft] = useState('')
   const [thinking, setThinking] = useState(false)
   const log = useRef(null)
 
   const typingIndex = messages.findIndex((m) => m.from === 'milson' && !m.done)
   const visible = typingIndex === -1 ? messages : messages.slice(0, typingIndex + 1)
-  const busy = thinking || typingIndex !== -1
+  const locked = !auth && mode.name === 'locked'
+  const busy = thinking || typingIndex !== -1 || locked
   const mood = thinking ? 'thinking' : typingIndex !== -1 ? 'speaking' : 'idle'
   const last = messages[messages.length - 1]
 
@@ -180,7 +182,7 @@ function Chat() {
   // A team coming back: load its plan so the steps can be shown again,
   // and save it to the account if they signed up since.
   useEffect(() => {
-    const id = loadSession().projectId
+    const id = auth && loadSession().projectId
     if (!id) return
     api(`/milson/projects/${id}/`)
       .then((p) => (auth && !p.owned ? api(`/milson/projects/${id}/claim/`, { method: 'POST' }) : p))
@@ -254,12 +256,12 @@ function Chat() {
       ].join('\n\n')
       if (!auth) {
         const back = encodeURIComponent(`/milson/${p.id}`)
-        say(`${summary}\n\nThat's only the start. Your full 7-step plan is ready in the next window: create a free account to open it, save it and track every step.`, {
+        setMode({ name: 'locked' })
+        say(`${summary}\n\nThat's only the start. Your full 7-step plan is ready in the next window. Sign in to open it, track every step and keep talking with me. No account yet? Book a free call and Miller will set one up for your team.`, {
           preview: p,
           links: [
-            { label: 'Create a free account', to: `/register?claim=${p.id}&next=${back}`, primary: true },
-            { label: 'I already have an account', to: `/signin?claim=${p.id}&next=${back}` },
-            { label: 'Or book a free call', to: '/book' },
+            { label: 'Sign in to open your plan', to: `/signin?claim=${p.id}&next=${back}`, primary: true },
+            { label: 'Book a free call to get an account', to: '/book' },
           ],
         })
         return
@@ -352,7 +354,7 @@ function Chat() {
     askChat(text)
   }
 
-  const placeholder = mode.name === 'idea' ? 'Your idea in one sentence…' : 'Ask Milson anything, or answer here…'
+  const placeholder = locked ? 'Sign in to keep talking with Milson' : mode.name === 'idea' ? 'Your idea in one sentence…' : 'Ask Milson anything, or answer here…'
 
   return (
     <section className="container chat-page">
@@ -369,7 +371,7 @@ function Chat() {
         )}
         {auth
           ? <Link className="link-arrow small" to="/account">My projects <Icon name="arrow" size={14} /></Link>
-          : <p className="small chat-note"><Link to="/register">Create a free account</Link> to save your plans and track them.</p>}
+          : <p className="small chat-note"><Link to="/signin?next=/milson">Sign in</Link> to talk with Milson, save your plans and track them.</p>}
         <p className="muted small chat-note">Please don't paste private data such as customer names, phone numbers, passwords or keys.</p>
       </aside>
 
@@ -413,7 +415,7 @@ function Chat() {
           )}
         </div>
         <form className="chat-input" onSubmit={send}>
-          <textarea rows={2} value={draft} maxLength={2000} placeholder={placeholder} aria-label="Your message"
+          <textarea rows={2} value={draft} maxLength={2000} placeholder={placeholder} aria-label="Your message" disabled={locked}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
@@ -696,14 +698,14 @@ function Guide({ id }) {
     const claim = project.owned ? '' : `claim=${id}&`
     return (
       <section className="container chat-page">
-        <MilsonSide say={`Your plan for "${project.name}" is ready, all 7 steps. Create a free account to open it and track your progress.`} />
+        <MilsonSide say={`Your plan for "${project.name}" is ready, all 7 steps. Sign in to open it and track your progress.`} />
         <div className="milson-main gate">
           <PlanPreview project={project} locked />
           <div className="hero-actions">
-            <button type="button" className="btn btn-orange" onClick={() => navigate(`/register?${claim}next=${back}`)}>
-              Create a free account <Icon name="arrow" size={18} />
+            <button type="button" className="btn btn-orange" onClick={() => navigate(`/signin?${claim}next=${back}`)}>
+              Sign in to open it <Icon name="arrow" size={18} />
             </button>
-            <Link className="btn btn-ghost" to={`/signin?${claim}next=${back}`}>Sign in</Link>
+            <Link className="btn btn-ghost" to="/book">Book a free call to get an account</Link>
           </div>
         </div>
       </section>

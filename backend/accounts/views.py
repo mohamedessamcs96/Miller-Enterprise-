@@ -1,4 +1,5 @@
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, get_user_model
+from django.db.models import Q
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import ValidationError
@@ -9,7 +10,9 @@ from rest_framework.views import APIView
 
 from milson.serializers import ProjectSummarySerializer
 
-from .serializers import LoginSerializer, RegisterSerializer, user_data
+from .serializers import LoginSerializer, user_data
+
+User = get_user_model()
 
 
 def _signed_in(user, code=status.HTTP_200_OK):
@@ -17,27 +20,20 @@ def _signed_in(user, code=status.HTTP_200_OK):
     return Response({"token": token.key, "user": user_data(user)}, status=code)
 
 
-class RegisterView(APIView):
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "auth"
-
-    def post(self, request):
-        data = RegisterSerializer(data=request.data)
-        data.is_valid(raise_exception=True)
-        return _signed_in(data.save(), status.HTTP_201_CREATED)
-
-
 class LoginView(APIView):
+    """Sign in with the email or username from the admin. Accounts are only made in the admin."""
+
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
     def post(self, request):
         data = LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        user = authenticate(request, username=data.validated_data["email"].strip().lower(),
-                            password=data.validated_data["password"])
+        login = data.validated_data["login"].strip()
+        match = User.objects.filter(Q(username__iexact=login) | Q(email__iexact=login)).order_by("id").first()
+        user = match and authenticate(request, username=match.username, password=data.validated_data["password"])
         if not user:
-            raise ValidationError({"detail": "That email and password don't match. Try again."})
+            raise ValidationError({"detail": "That email or username and password don't match. Try again."})
         return _signed_in(user)
 
 

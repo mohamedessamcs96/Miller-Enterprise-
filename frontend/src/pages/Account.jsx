@@ -11,78 +11,74 @@ const STEP_NAMES = ['Requirements', 'UI design', 'Plan', 'Architecture', 'Build 
 /** Only allow paths on this site after signing in (no open redirects). */
 const safeNext = (v) => (v && v.startsWith('/') && !v.startsWith('//') ? v : '/account')
 
-/* ---------- Sign in and Register ---------- */
+/* ---------- Sign in (accounts are made by Miller in the admin) ---------- */
 
-export function AuthPage({ mode }) {
-  const register = mode === 'register'
+export function SignIn() {
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const claim = params.get('claim')
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
-  const [errors, setErrors] = useState({})
+  const auth = useAuth()
+  const [form, setForm] = useState({ login: '', password: '' })
+  const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-  const keep = `${params.toString() ? `?${params}` : ''}`
 
   const submit = async (e) => {
     e.preventDefault()
+    if (!form.login.trim() || !form.password) {
+      setError('Enter your email or username, and your password.')
+      return
+    }
     setSending(true)
-    setErrors({})
+    setError('')
     try {
-      const body = register ? form : { email: form.email, password: form.password }
-      const data = await api(register ? '/auth/register/' : '/auth/login/', { method: 'POST', body })
+      const data = await api('/auth/login/', { method: 'POST', body: form })
       setAuth(data)
-      // A plan made before signing up: save it to this account.
+      // A plan made before signing in: save it to this account.
       if (claim) await api(`/milson/projects/${claim}/claim/`, { method: 'POST' }).catch(() => {})
       navigate(next, { replace: true })
     } catch (err) {
-      setErrors(Object.keys(err.fields || {}).length ? err.fields : { detail: err.message })
+      setError(err.fields?.detail || err.message)
     } finally {
       setSending(false)
     }
   }
 
-  const field = (k, label, props) => (
-    <div className={`field ${errors[k] ? 'field-error' : ''}`}>
-      <label htmlFor={k}>{label}</label>
-      <input id={k} value={form[k]} onChange={set(k)} required {...props} />
-      {errors[k] && <small>{[].concat(errors[k]).join(' ')}</small>}
-    </div>
-  )
+  if (auth && !sending) return <Navigate to={next} replace />
 
   return (
     <section className="container auth-page">
       <aside className="auth-side">
         <MillerAvatar mood="idle" size={200} />
-        <h2>{register ? 'Save your plan and track every step.' : 'Welcome back to Miller.'}</h2>
+        <h2>Talk with Milson, save your plans and track every step.</h2>
         <ul className="auth-perks">
-          <li><Icon name="check" size={16} /> Your 7-step plan, saved to your account</li>
+          <li><Icon name="check" size={16} /> Your 7-step plans, saved to your account</li>
           <li><Icon name="check" size={16} /> See where every project is, step by step</li>
           <li><Icon name="check" size={16} /> Pick up on any device, right where you stopped</li>
         </ul>
       </aside>
       <motion.form className="panel auth-form" onSubmit={submit} noValidate
         initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-        <p className="eyebrow">{register ? 'Create your free account' : 'Sign in'}</p>
-        <h1 className="auth-title">{register ? 'Register' : 'Sign in'}</h1>
+        <p className="eyebrow">Miller account</p>
+        <h1 className="auth-title">Sign in</h1>
         {claim && <p className="muted small">Your plan from Milson will be saved to this account.</p>}
-        {register && field('name', 'Your name', { autoComplete: 'name', maxLength: 80 })}
-        {field('email', 'Work email', { type: 'email', autoComplete: 'email', maxLength: 150 })}
-        {field('password', 'Password', {
-          type: 'password', minLength: 8, maxLength: 128,
-          autoComplete: register ? 'new-password' : 'current-password',
-        })}
-        {register && !errors.password && <p className="field-hint">At least 8 characters, not only numbers, and not a common password.</p>}
-        {(errors.detail || errors.non_field_errors) && <p className="api-error">{errors.detail || errors.non_field_errors}</p>}
+        <div className="field">
+          <label htmlFor="login">Email or username</label>
+          <input id="login" value={form.login} onChange={set('login')} autoComplete="username" maxLength={150} required />
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input id="password" type="password" value={form.password} onChange={set('password')} autoComplete="current-password" maxLength={128} required />
+        </div>
+        {error && <p className="api-error">{error}</p>}
         <button className="btn btn-orange auth-submit" disabled={sending}>
-          {sending ? 'One moment…' : register ? 'Create account' : 'Sign in'} <Icon name="arrow" size={18} />
+          {sending ? 'One moment…' : 'Sign in'} <Icon name="arrow" size={18} />
         </button>
         <p className="small muted auth-switch">
-          {register
-            ? <>Already have an account? <Link to={`/signin${keep}`}>Sign in</Link></>
-            : <>New to Miller? <Link to={`/register${keep}`}>Create a free account</Link></>}
+          No account yet? Accounts are set up by Miller for each team.{' '}
+          <Link to="/book">Book a free call</Link> and we'll create yours.
         </p>
       </motion.form>
     </section>

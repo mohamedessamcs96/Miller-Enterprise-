@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -90,6 +91,11 @@ class MilsonChatTests(TestCase):
     def setUp(self):
         cache.clear()
         self.client = APIClient()
+        self.client.force_authenticate(get_user_model().objects.create_user("coach", password="x-long-pass-1"))
+
+    def test_chat_needs_an_account(self):
+        r = APIClient().post("/api/milson/chat/", {"messages": [{"role": "user", "text": "hi"}]}, format="json")
+        self.assertEqual(r.status_code, 401)
 
     def ask(self, text, **extra):
         return self.client.post("/api/milson/chat/", {"messages": [{"role": "user", "text": text}], **extra}, format="json")

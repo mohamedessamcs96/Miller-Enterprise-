@@ -107,6 +107,7 @@ class ChatSerializer(serializers.Serializer):
 class ChatView(APIView):
     """Talk to Milson. Answers with Gemini when configured, else from the step guide."""
 
+    permission_classes = [IsAuthenticated]  # visitors get the intro and one idea, not the chat
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "milson_chat"
 

@@ -26,7 +26,6 @@ urlpatterns = [
     path("api/ask-miller/", AskView.as_view(), name="ask-miller"),
     path("api/ask-miller/<uuid:pk>/email/", SendIdeasView.as_view(), name="ask-miller-email"),
     path("api/milson/chat/", milson.ChatView.as_view(), name="milson-chat"),
-    path("api/auth/register/", accounts.RegisterView.as_view(), name="register"),
     path("api/auth/login/", accounts.LoginView.as_view(), name="login"),
     path("api/auth/logout/", accounts.LogoutView.as_view(), name="logout"),
     path("api/auth/me/", accounts.MeView.as_view(), name="me"),
