@@ -75,6 +75,49 @@ const covers = [
         <div style="font:500 24px/1.4 Inter;color:#b9b3a8">Not another AI that jumps into code.<br>Real software engineering, step by step.</div>
         <div style="font:600 25px 'IBM Plex Mono';color:${O};text-align:right">${SITE}<br><span style="color:${CREAM}">/milson</span></div></div>
     </div>`],
+  // Post 3 (4:5): we teach, we don't build for you.
+  ['posts/post-3-we-teach.png', 1080, 1350, `
+    <div style="position:absolute;inset:0;background:${CREAM}"></div>
+    <div style="position:absolute;inset:0;padding:72px;display:flex;flex-direction:column;color:${INK}">
+      <div style="display:flex;justify-content:space-between;align-items:center">${lockup(1.35)}
+        <div style="font:600 20px 'IBM Plex Mono';letter-spacing:.14em;text-transform:uppercase;color:${O}">How we work</div></div>
+      <div style="font:800 92px/0.98 'Inter Tight';letter-spacing:-.045em;margin-top:80px">We don't build it<br>for you.</div>
+      <div style="font:800 92px/0.98 'Inter Tight';letter-spacing:-.045em;color:${O};margin-top:12px">We teach your team<br>to build it.</div>
+      <div style="font:500 28px/1.45 Inter;color:${MUTED};margin-top:36px;max-width:860px">Your own people learn the whole journey, from idea to a tested, live product. Then they keep running it without us.</div>
+      <div style="margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        ${[['01', 'Turn an idea into clear requirements'], ['02', 'Design the screens in Figma'], ['03', 'Build with AI agents: Claude, Codex, Copilot'], ['04', 'Test, review and put it online']].map(([n, t]) => `
+          <div style="background:#fff;border:1px solid rgba(26,26,24,.1);border-radius:22px;padding:32px 30px;display:grid;gap:12px;min-height:170px;align-content:start">
+            <span style="font:600 18px 'IBM Plex Mono';color:${O}">${n}</span><span style="font:600 29px/1.3 Inter">${t}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:24px">
+        <div style="display:flex;gap:10px">${['Workshops', 'Training', 'Consulting'].map((t) => `<span style="font:600 20px Inter;padding:10px 18px;border-radius:999px;border:1.5px solid rgba(26,26,24,.18)">${t}</span>`).join('')}</div>
+        <div style="text-align:right;font:600 24px 'IBM Plex Mono';color:${O}">Book a free call<br><span style="color:${INK}">${SITE}</span></div></div>
+    </div>`],
+  // Post 4 (4:5): the live counter, since Interstellar came out. Miller minutes change every ~42 days.
+  ['posts/post-4-since-2014.png', 1080, 1350, (() => {
+    const start = new Date(2014, 11, 6), now = new Date()
+    const ms = now - start
+    const sec = ms / ((7 * 365.25 * 86400 * 1000) / 3600)
+    let years = now.getFullYear() - 2014
+    if (now < new Date(now.getFullYear(), 11, 6)) years -= 1
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60)
+    const dial = (100 * m) / 60
+    return `
+    <div style="position:absolute;left:0;right:0;top:0;height:520px;overflow:hidden">${scene('260 40 980 472', 720)}${shade}
+      <div style="position:absolute;top:56px;left:0;right:0;display:flex;justify-content:center">${title(32)}</div></div>
+    <div style="position:absolute;left:0;right:0;top:520px;bottom:0;background:${INK};color:${CREAM};padding:56px 72px 64px;display:flex;flex-direction:column">
+      <div style="font:600 21px 'IBM Plex Mono';letter-spacing:.16em;text-transform:uppercase;color:${O}">Since Interstellar came out · 6 Dec 2014</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;margin-top:40px">
+        <div><div style="font:800 96px/0.95 'Inter Tight';letter-spacing:-.05em">${years} years</div><div style="font:500 26px Inter;color:#b9b3a8;margin-top:12px">have passed on Earth</div></div>
+        <div style="font:800 64px 'Inter Tight';color:${O}">≈</div>
+        <div style="text-align:right"><div style="font:800 96px/0.95 'Inter Tight';letter-spacing:-.05em;color:${O}">${h}h ${m}m</div><div style="font:500 26px Inter;color:#b9b3a8;margin-top:12px">on Miller, only</div></div>
+      </div>
+      <div style="margin-top:36px;height:10px;border-radius:5px;background:rgba(245,241,232,.14);overflow:hidden"><div style="width:${dial}%;height:100%;background:${O}"></div></div>
+      <div style="font:800 68px/1.02 'Inter Tight';letter-spacing:-.04em;margin-top:64px">What could your team build<br>in <span style="color:${O}">one hour on Miller?</span></div>
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center">${lockup(1.35, CREAM)}
+        <div style="font:600 26px 'IBM Plex Mono';color:${O}">${SITE}</div></div>
+    </div>`
+  })()],
 ]
 
 const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })

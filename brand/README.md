@@ -21,6 +21,8 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | instagram-post.png | First pinned Instagram post | 1080×1350 (4:5) |
 | posts/post-1-miller-planet.png | Marketing post: who Miller is | 1080×1350 (4:5), Instagram and Facebook |
 | posts/post-2-milson.png | Marketing post: Milson | 1080×1350 (4:5); captions in `posts/captions.md` |
+| posts/post-3-we-teach.png | Marketing post: we teach, we don't build for you | 1080×1350 (4:5) |
+| posts/post-4-since-2014.png | Marketing post: 12 years on Earth, 1 h 43 min on Miller | 1080×1350 (4:5); the numbers come from the render date |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
