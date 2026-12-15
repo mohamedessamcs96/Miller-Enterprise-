@@ -87,7 +87,7 @@ export function millerPlanetSVG({ viewBox = '0 0 1200 500', align = 'xMidYMax sl
     <path d="M-2000 292 L760 292 C840 292 900 226 990 182 C1060 150 1130 152 1168 180 C1150 182 1132 196 1138 212 C1178 240 1240 276 1320 288 L3000 292 Z" fill="url(#${id}-wall)"/>
     <path d="M900 236 C950 200 1010 166 1080 160 C1120 158 1150 166 1166 180" stroke="#f3f1e8" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
   </g>
-  <rect x="-2000" y="288" width="5000" height="400" fill="url(#${id}-sea)"/>
+  <rect x="-2000" y="288" width="5000" height="900" fill="url(#${id}-sea)"/>
   <rect x="-2000" y="276" width="5000" height="24" fill="#f4efe2" fill-opacity=".35" filter="url(#${id}-haze)"/>
   ${waves(id)}
   <g>

@@ -19,6 +19,8 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | linkedin-cover.png | LinkedIn personal profile banner | 1584×396; text and logo on the right, because your photo covers the bottom-left |
 | linkedin-company-cover.png | LinkedIn company page cover | 2256×382 (2× of 1128×191); text and logo on the right, clear of the page logo |
 | instagram-post.png | First pinned Instagram post | 1080×1350 (4:5) |
+| posts/post-1-miller-planet.png | Marketing post: who Miller is | 1080×1350 (4:5), Instagram and Facebook |
+| posts/post-2-milson.png | Marketing post: Milson | 1080×1350 (4:5); captions in `posts/captions.md` |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
