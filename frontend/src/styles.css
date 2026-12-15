@@ -125,7 +125,12 @@ a { color: inherit; text-decoration: none; }
 .clock-value { font: 800 1.4rem var(--head); margin: 8px 0 0; }
 .clock-value small { font-size: 0.9rem; color: #b9b3a8; }
 .scene { grid-column: 1 / -1; margin: 0; }
-.scene svg { display: block; width: 100%; height: auto; border-radius: 20px; }
+.scene-art { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 1280 / 520; }
+.scene-svg, .scene-svg svg { display: block; width: 100%; height: 100%; }
+.scene-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(40, 38, 32, 0.25), transparent 32%, transparent 62%, rgba(30, 32, 30, 0.45)); }
+.scene-title, .scene-tagline { position: absolute; left: 0; right: 0; z-index: 1; margin: 0; text-align: center; color: #fff; font-family: 'Cormorant Garamond', var(--serif); text-shadow: 0 2px 18px rgba(30, 30, 26, 0.55); }
+.scene-title { top: 6%; font-weight: 600; font-size: clamp(0.85rem, 2.2vw, 1.7rem); letter-spacing: 0.32em; text-transform: uppercase; }
+.scene-tagline { bottom: 7%; font-weight: 500; font-size: clamp(1.6rem, 5vw, 4rem); line-height: 1; }
 .scene figcaption { margin-top: 14px; color: #b9b3a8; font-size: 0.95rem; line-height: 1.6; }
 .scene figcaption strong { color: var(--cream); }
 .scene figcaption .link-arrow { display: inline; margin-left: 4px; }

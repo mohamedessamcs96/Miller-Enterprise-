@@ -15,10 +15,19 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | File | Where | Size |
 | --- | --- | --- |
 | profile-picture-on-white.png (or -on-cream) | Facebook, Instagram and LinkedIn profile picture / company logo | 1080×1080; the face sits inside the circle crop |
-| facebook-cover.png | Facebook page cover | 1640×624, the ocean-planet scene from the website; the message stays inside the part phones show |
-| linkedin-cover.png | LinkedIn personal profile banner | 1584×396; text on the right, because your photo covers the bottom-left |
-| linkedin-company-cover.png | LinkedIn company page cover | 2256×382 (2× of 1128×191); text on the right, clear of the page logo |
+| facebook-cover.png | Facebook page cover | 1640×624: "Miller's Planet, 1 Hour = 7 Years" with the logo; the message stays inside the part phones show |
+| linkedin-cover.png | LinkedIn personal profile banner | 1584×396; text and logo on the right, because your photo covers the bottom-left |
+| linkedin-company-cover.png | LinkedIn company page cover | 2256×382 (2× of 1128×191); text and logo on the right, clear of the page logo |
 | instagram-post.png | First pinned Instagram post | 1080×1350 (4:5) |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
+
+## The Miller's Planet picture
+
+The covers and the website use the same picture: our own drawing of an astronaut
+knee-deep in a grey ocean, a lander behind and a giant wave on the horizon
+(`frontend/src/components/millerPlanet.js`). It is original artwork, not a still
+from *Interstellar*: film stills belong to the studio and need a licence for
+company use. To render the covers again: `node brand/render-covers.mjs` (see the
+top of that file).
