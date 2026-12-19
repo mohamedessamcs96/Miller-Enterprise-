@@ -1,8 +1,8 @@
 {
   "rewrites": [
     { "source": "/admin", "destination": "https://millerenterrprise.pythonanywhere.com/admin/" },
-    { "source": "/admin/:path*", "destination": "https://millerenterrprise.pythonanywhere.com/admin/:path*" },
-    { "source": "/static/:path*", "destination": "https://millerenterrprise.pythonanywhere.com/static/:path*" },
+    { "source": "/admin/(.*)", "destination": "https://millerenterrprise.pythonanywhere.com/admin/$1" },
+    { "source": "/static/(.*)", "destination": "https://millerenterrprise.pythonanywhere.com/static/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
