@@ -4,7 +4,8 @@ import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-
 import Logo from './Logo.jsx'
 import Icon from './Icon.jsx'
 import { NAV } from '../nav.js'
-import { useAuth } from '../auth.js'
+import { setAuth, useAuth } from '../auth.js'
+import { api } from '../api.js'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -12,6 +13,11 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const auth = useAuth()
   const account = auth ? { to: '/account', label: 'My projects' } : { to: '/signin', label: 'Sign in' }
+  const signOut = async () => {
+    await api('/auth/logout/', { method: 'POST' }).catch(() => {})
+    setAuth(null)
+    setOpen(false)
+  }
   const [menuPath, setMenuPath] = useState(pathname)
   if (menuPath !== pathname) {
     setMenuPath(pathname)
@@ -45,6 +51,7 @@ export default function Navbar() {
         <NavLink to={account.to} className="nav-account">
           <Icon name="user" size={16} /> {account.label}
         </NavLink>
+        {auth && <button type="button" className="nav-signout" onClick={signOut}>Sign out</button>}
         <Link to="/book" className="btn btn-orange btn-sm nav-cta">Book a call</Link>
         <button className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
           <Icon name={open ? 'close' : 'menu'} />
@@ -60,6 +67,7 @@ export default function Navbar() {
                 <NavLink to={n.to} end={n.to === '/'}>{n.label}</NavLink>
               </motion.div>
             ))}
+            {auth && <button type="button" className="nav-signout-mobile" onClick={signOut}>Sign out</button>}
           </motion.div>
         )}
       </AnimatePresence>
