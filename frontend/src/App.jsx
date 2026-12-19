@@ -11,6 +11,7 @@ import Work from './pages/Work.jsx'
 import About from './pages/About.jsx'
 import Book from './pages/Book.jsx'
 import { MyProjects, SignIn } from './pages/Account.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function Page({ children }) {
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/signin" element={<Page><SignIn /></Page>} />
           <Route path="/register" element={<Navigate to="/signin" replace />} />
           <Route path="/account" element={<Page><MyProjects /></Page>} />
+          <Route path="/dashboard" element={<Page><Dashboard /></Page>} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Routes>
       </AnimatePresence>

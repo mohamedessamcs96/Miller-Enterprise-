@@ -31,7 +31,7 @@ class AccountTests(TestCase):
         self.assertEqual(self.login("SARA@example.com").status_code, 200)
         r = self.login("Sara")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.data["user"], {"name": "Sara", "email": "sara@example.com"})
+        self.assertEqual(r.data["user"], {"name": "Sara", "email": "sara@example.com", "staff": False})
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {r.data['token']}")
         self.assertEqual(self.client.get("/api/auth/me/").data["projects"], [])
 
@@ -102,3 +102,63 @@ class QuickPlanTests(TestCase):
         self.assertEqual(other.post(f"/api/milson/projects/{pid}/claim/").status_code, 403)
         self.assertEqual(APIClient().patch(f"/api/milson/projects/{pid}/", {"step": 2}, format="json").status_code, 403)
         self.assertEqual(Project.objects.get(pk=pid).step, 1)
+
+
+class DashboardTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.boss = User.objects.create_user("boss", "boss@example.com", PASSWORD, is_staff=True)
+
+    def as_boss(self):
+        self.client.force_authenticate(self.boss)
+
+    def test_only_staff(self):
+        self.assertEqual(self.client.get("/api/manage/overview/").status_code, 401)
+        self.client.force_authenticate(make_user())
+        for url in ["overview", "bookings", "projects", "ideas", "accounts"]:
+            self.assertEqual(self.client.get(f"/api/manage/{url}/").status_code, 403, url)
+        self.assertEqual(self.client.post("/api/manage/accounts/", {}, format="json").status_code, 403)
+
+    def test_overview_and_lists(self):
+        self.as_boss()
+        make_user()
+        o = self.client.get("/api/manage/overview/").data
+        self.assertEqual((o["accounts"], o["calls"], o["projects"]), (1, 0, 0))
+        for url in ["bookings", "projects", "ideas"]:
+            self.assertEqual(self.client.get(f"/api/manage/{url}/").data, [])
+
+    def test_create_account_then_it_can_sign_in(self):
+        self.as_boss()
+        r = self.client.post("/api/manage/accounts/", {"name": "Omar", "email": "Omar@Example.com", "password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["email"], "omar@example.com")
+        self.assertFalse(r.data["is_staff"])
+        self.assertNotIn("password", r.data)
+        again = self.client.post("/api/manage/accounts/", {"name": "O", "email": "omar@example.com", "password": PASSWORD}, format="json")
+        self.assertEqual(again.status_code, 400)
+        weak = self.client.post("/api/manage/accounts/", {"name": "P", "email": "p@example.com", "password": "123"}, format="json")
+        self.assertEqual(weak.status_code, 400)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post("/api/auth/login/", {"login": "omar@example.com", "password": PASSWORD}, format="json").status_code, 200)
+
+    def test_block_and_reset_password(self):
+        self.as_boss()
+        user = make_user()
+        r = self.client.patch(f"/api/manage/accounts/{user.id}/", {"is_active": False}, format="json")
+        self.assertFalse(r.data["is_active"])
+        self.client.patch(f"/api/manage/accounts/{user.id}/", {"is_active": True, "password": "another-pass-77"}, format="json")
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("another-pass-77"))
+
+    def test_staff_accounts_are_not_editable_here(self):
+        self.as_boss()
+        self.assertEqual(self.client.patch(f"/api/manage/accounts/{self.boss.id}/", {"is_active": False}, format="json").status_code, 404)
+
+    def test_booking_status_and_notes(self):
+        from leads.models import BookingRequest
+        self.as_boss()
+        b = BookingRequest.objects.create(name="A", email="a@example.com", company="Co")
+        r = self.client.patch(f"/api/manage/bookings/{b.id}/", {"status": "contacted", "notes": "Called", "name": "Hacked"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        b.refresh_from_db()
+        self.assertEqual((b.status, b.notes, b.name), ("contacted", "Called", "A"))

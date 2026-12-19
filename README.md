@@ -199,3 +199,11 @@ turn on "reduce motion" in their system settings get a still version.
 - Move from SQLite to Postgres, and from the in-memory cache to Redis if you run more than one server process (the daily limits use the cache).
 - Build the frontend with `npm run build` and set `VITE_API_URL` if the API lives on another domain.
 - Fill in prices, demo URLs, real contact details and the founder photo.
+
+
+## Admin dashboard
+
+Sign in at `/signin` with a staff account (the one you made with `createsuperuser`) and you land on `/dashboard`:
+overview, booked calls (change status, write private notes), accounts (create one, reset a password, block or unblock),
+Milson plans and Ask Miller ideas. Accounts made here are never staff, and staff accounts are only edited in the Django admin.
+The API is under `/api/manage/` and answers staff only.

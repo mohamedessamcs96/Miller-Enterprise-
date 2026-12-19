@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from accounts import views as accounts
+from accounts import manage, views as accounts
 from askmiller.views import AskView, SendIdeasView
 from content import views as content
 from leads.views import BookingRequestCreateView, SlotsView
@@ -29,6 +29,13 @@ urlpatterns = [
     path("api/auth/login/", accounts.LoginView.as_view(), name="login"),
     path("api/auth/logout/", accounts.LogoutView.as_view(), name="logout"),
     path("api/auth/me/", accounts.MeView.as_view(), name="me"),
+    path("api/manage/overview/", manage.Overview.as_view()),
+    path("api/manage/bookings/", manage.Bookings.as_view()),
+    path("api/manage/bookings/<int:pk>/", manage.BookingChange.as_view()),
+    path("api/manage/projects/", manage.Projects.as_view()),
+    path("api/manage/ideas/", manage.Ideas.as_view()),
+    path("api/manage/accounts/", manage.Accounts.as_view()),
+    path("api/manage/accounts/<int:pk>/", manage.AccountChange.as_view()),
     path("api/milson/quick/", milson.QuickProjectView.as_view(), name="milson-quick"),
     path("api/milson/projects/", milson.ProjectCreateView.as_view(), name="milson-create"),
     path("api/milson/projects/<uuid:pk>/claim/", milson.ClaimProjectView.as_view(), name="milson-claim"),

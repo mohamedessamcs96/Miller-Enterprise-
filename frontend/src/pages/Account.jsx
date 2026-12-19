@@ -38,7 +38,7 @@ export function SignIn() {
       setAuth(data)
       // A plan made before signing in: save it to this account.
       if (claim) await api(`/milson/projects/${claim}/claim/`, { method: 'POST' }).catch(() => {})
-      navigate(next, { replace: true })
+      navigate(params.get('next') || !data.user.staff ? next : '/dashboard', { replace: true })
     } catch (err) {
       setError(err.fields?.detail || err.message)
     } finally {
@@ -46,7 +46,7 @@ export function SignIn() {
     }
   }
 
-  if (auth && !sending) return <Navigate to={next} replace />
+  if (auth && !sending) return <Navigate to={params.get('next') || !auth.user.staff ? next : '/dashboard'} replace />
 
   return (
     <section className="container auth-page">

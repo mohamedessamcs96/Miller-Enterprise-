@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 
 def user_data(user):
-    return {"name": user.first_name or user.username.split("@")[0], "email": user.email}
+    return {"name": user.first_name or user.username.split("@")[0], "email": user.email, "staff": user.is_staff}
 
 
 class LoginSerializer(serializers.Serializer):

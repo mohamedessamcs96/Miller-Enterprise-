@@ -12,7 +12,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const auth = useAuth()
-  const account = auth ? { to: '/account', label: 'My projects' } : { to: '/signin', label: 'Sign in' }
+  const account = !auth ? { to: '/signin', label: 'Sign in' }
+    : auth.user.staff ? { to: '/dashboard', label: 'Dashboard' } : { to: '/account', label: 'My projects' }
   const signOut = async () => {
     await api('/auth/logout/', { method: 'POST' }).catch(() => {})
     setAuth(null)
