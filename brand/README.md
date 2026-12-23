@@ -27,7 +27,8 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | posts/post-6-falcon.png | Arabic post: the Falcon Shipping story | 1080×1350 (4:5) |
 | posts/post-7-build-sprint.png | Arabic post: the two-day Build Sprint | 1080×1350 (4:5) |
 | posts/post-8-founder.png | Arabic post: who's behind Miller | 1080×1350 (4:5) |
-| reel/miller-reel-ar.mp4 | Arabic reel, no sound: add the voice-over from `reel/script.md` | 1080×1920, 26 s; `reel/scene-*.png` are stills (use scene-2 as the cover) |
+| reel/miller-reel-ar.mp4 | Arabic reel, no sound: add the voice-over from `reel/script.md` | 1080×1920, 27.5 s; `reel/scene-*.png` are stills (use scene-2 as the cover) |
+| reel/milson/milson-reel-ar.mp4 | Arabic reel about Milson, no sound: voice-over in `reel/milson/script.md` | 1080×1920, 30.5 s; use `reel/milson/scene-2.png` as the cover |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
@@ -41,7 +42,7 @@ story, how we teach, and the founder. The links in it open the site, the booking
 All renders need headless Chrome through puppeteer-core (`npm i puppeteer-core` anywhere, then pass its path in `PUPPETEER=`):
 - `node brand/render-covers.mjs`: covers and posts 1–4
 - `node brand/render-posts-ar.mjs`: posts 5–8
-- `node brand/render-reel.mjs`: the reel (needs ffmpeg; `STILLS=1` renders only the scene stills)
+- `node brand/render-reel.mjs main` or `milson`: the reels (needs ffmpeg; `STILLS=1` renders only the scene stills)
 - `node brand/render-profile.mjs`: the company profile PDF
 
 ## The Miller's Planet picture
