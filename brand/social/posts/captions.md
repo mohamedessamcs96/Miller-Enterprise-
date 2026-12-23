@@ -1,4 +1,4 @@
-# Captions for the two posts
+# Captions for the posts
 
 Post them in order: post 1 first (who Miller is), post 2 a few days later (Milson).
 
@@ -114,3 +114,126 @@ what could your team build in one hour on Miller? ⏳
 themillerenterprise.com
 
 #MillerEnterprise #Interstellar #MillersPlanet #AI #BuildWithAI
+
+## Post 5: post-5-ai-tools.png
+
+**العربي**
+
+شركتك اشترت أدوات AI.. وفريقك لسه مش بيستخدمها؟ 🤔
+
+لو ده بيحصل عندك:
+❌ الاشتراكات شغالة ومحدش بيفتحها
+❌ كل طلب صغير مستني مبرمج فاضي
+❌ الفريق خايف يجرب ومش عارف يبدأ منين
+
+المشكلة مش في الأدوات. فريقك محتاج حد يعلّمه يبني بيها.
+في Miller بنعلّم فريقك يبني أدواته بنفسه، حتى لو محدش فيهم بيكتب كود.
+
+احجز مكالمة مجانية ⬅️ themillerenterprise.com
+
+**English**
+
+Your company bought AI tools, but your team still doesn't use them? 🤔
+
+❌ The subscriptions run and nobody opens them
+❌ Every small request waits for a free developer
+❌ The team is afraid to try and doesn't know where to start
+
+The tools aren't the problem. Your team needs someone to teach them to build with them.
+At Miller, we teach your team to build its own tools, even if nobody writes code.
+
+Book a free call: themillerenterprise.com
+
+#MillerEnterprise #AI #AIadoption #Upskilling #Egypt
+
+## Post 6: post-6-falcon.png
+
+**العربي**
+
+فريق شركة شحن بنى نظام إدارة الأسطول كله.. بنفسه 🚢
+
+فريق Falcon Shipping عمل نظام بيجمع كل حاجة لكل سفينة في مكان واحد: التقارير، الشهادات، الطاقم، المخازن، الحسابات، والخطط الهندسية.
+
+إحنا عملنا التدريب والاستشارات والمراجعة.
+فريقهم هو اللي بنى، وأطلق، وبيشغّل.
+
+ده اللي بنعمله: الشغل يفضل عندك، والمهارة تفضل في فريقك.
+
+احجز مكالمة مجانية ⬅️ themillerenterprise.com
+
+**English**
+
+A shipping company's own team built its whole fleet management system. 🚢
+
+Falcon Shipping's team built one place for every ship: reports, certificates, crew, stores, accounts and engineering plans.
+
+We gave the training, consulting and reviews.
+Their team built it, launched it and runs it.
+
+That's what we do: the product stays yours, and the skills stay in your team.
+
+Book a free call: themillerenterprise.com
+
+#MillerEnterprise #CaseStudy #Shipping #AI #BuildWithAI
+
+## Post 7: post-7-build-sprint.png
+
+**العربي**
+
+يومين بس ⏱️ من فكرة على ورقة لمنتج شغال أونلاين.
+
+Miller Build Sprint:
+اليوم الأول: نحدد المشكلة الحقيقية، نصمم الشاشات بـ Figma، ونقسم الشغل كفريق.
+اليوم التاني: نبني بالـ AI agents، نختبر ونأمّن البيانات، ونرفعه أونلاين ونعرضه.
+
+٨ لـ ٢٠ شخص، في فرق من ٣–٤، بالعربي أو الإنجليزي، ومن غير ما حد يكتب كود قبل كده.
+
+احجز مكالمة مجانية ⬅️ themillerenterprise.com
+
+**English**
+
+Two days. ⏱️ From an idea on paper to a live product.
+
+Miller Build Sprint:
+Day 1: find the real problem, design the screens in Figma, plan as a team.
+Day 2: build with AI agents, test and protect the data, put it online and demo it.
+
+8–20 people in teams of 3–4, in Arabic or English, no coding background needed.
+
+Book a free call: themillerenterprise.com
+
+#MillerEnterprise #Workshop #Hackathon #AIagents #Egypt
+
+## Post 8: post-8-founder.png
+
+**العربي**
+
+مين ورا Miller؟ 👋
+
+أنا محمد عصام، مهندس سوفتوير وباحث، وبعلّم الناس يبنوا سوفتوير من أكتر من ١٠ سنين:
+• درّست CS50 من Harvard بالعربي (2015–2021)
+• باحث في الجامعة الألمانية الدولية من 2022، في العربيات ذاتية القيادة والـ AI
+• ترم في GIU Berlin سنة 2026
+• Session lead في Udacity (2022–2024)
+
+عملت Miller عشان كل شركة بتقابلني بتقول نفس الجملة: "عايزين AI، بس معندناش مهندسين فاضيين."
+وأنا شايف إن اللي بيعملوا الشغل كل يوم هما أحسن ناس يبنوا أدواته. محتاجين بس حد يعلّمهم.
+
+themillerenterprise.com
+
+**English**
+
+Who's behind Miller? 👋
+
+I'm Mohamed Essam, a software engineer and researcher. I've taught people to build software for more than ten years:
+• Taught Harvard's CS50x in Arabic (2015–2021)
+• Researcher at the German International University since 2022, in autonomous vehicles and AI
+• A semester at GIU Berlin in 2026
+• Session lead at Udacity (2022–2024)
+
+I started Miller because every company I meet says the same thing: "We want AI, but we don't have engineers to spare."
+I believe the people who do the work every day are the best ones to build the tools for it. They just need someone to teach them.
+
+themillerenterprise.com
+
+#MillerEnterprise #Founder #CS50 #AI #Teaching

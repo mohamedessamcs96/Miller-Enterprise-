@@ -23,9 +23,26 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | posts/post-2-milson.png | Marketing post: Milson | 1080×1350 (4:5); captions in `posts/captions.md` |
 | posts/post-3-we-teach.png | Marketing post: we teach, we don't build for you | 1080×1350 (4:5) |
 | posts/post-4-since-2014.png | Marketing post: 12 years on Earth, 1 h 43 min on Miller | 1080×1350 (4:5); the numbers come from the render date |
+| posts/post-5-ai-tools.png | Arabic post: AI tools your team doesn't use | 1080×1350 (4:5) |
+| posts/post-6-falcon.png | Arabic post: the Falcon Shipping story | 1080×1350 (4:5) |
+| posts/post-7-build-sprint.png | Arabic post: the two-day Build Sprint | 1080×1350 (4:5) |
+| posts/post-8-founder.png | Arabic post: who's behind Miller | 1080×1350 (4:5) |
+| reel/miller-reel-ar.mp4 | Arabic reel, no sound: add the voice-over from `reel/script.md` | 1080×1920, 41 s; `reel/scene-*.png` are stills (use scene-3 as the cover) |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
+
+## profile/
+`miller-company-profile.pdf`: a 5-page A4 company profile in English to send to companies
+(LinkedIn messages, email): the problem, what teams learn, programmes, the Falcon Shipping
+story, how we teach, and the founder. The links in it open the site, the booking page and LinkedIn.
+
+## Rendering
+All renders need headless Chrome through puppeteer-core (`npm i puppeteer-core` anywhere, then pass its path in `PUPPETEER=`):
+- `node brand/render-covers.mjs`: covers and posts 1–4
+- `node brand/render-posts-ar.mjs`: posts 5–8
+- `node brand/render-reel.mjs`: the reel (needs ffmpeg; `STILLS=1` renders only the scene stills)
+- `node brand/render-profile.mjs`: the company profile PDF
 
 ## The Miller's Planet picture
 
