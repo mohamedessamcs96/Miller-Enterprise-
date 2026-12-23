@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import {
   siClaude, siClickup, siCoderabbit, siDjango, siExcalidraw, siFathom, siFigma, siGit, siGithub, siGithubcopilot,
-  siGooglegemini, siNextdotjs, siPostman, siPythonanywhere, siRailway, siVercel,
+  siGooglecalendar, siGooglegemini, siNextdotjs, siNotion, siPostman, siPythonanywhere, siRailway, siVercel,
 } from 'simple-icons'
 
 // Brand logos from Simple Icons, drawn in one colour to stay in the Miller palette.
@@ -10,6 +10,7 @@ const ICONS = {
   Claude: siClaude, Gemini: siGooglegemini, Figma: siFigma, ClickUp: siClickup, GitHub: siGithub, Git: siGit,
   Postman: siPostman, Vercel: siVercel, Fathom: siFathom, Copilot: siGithubcopilot, CodeRabbit: siCoderabbit,
   Railway: siRailway, PythonAnywhere: siPythonanywhere, Excalidraw: siExcalidraw, Django: siDjango, 'Next.js': siNextdotjs,
+  'Google Calendar': siGooglecalendar, Notion: siNotion,
 }
 
 const ALL_TOOLS = ['Claude', 'Gemini', 'Figma', 'ClickUp', 'GitHub', 'VS Code', 'Copilot', 'Slack', 'Fathom', 'Postman', 'Vercel', 'AWS']

@@ -662,3 +662,29 @@ ol.milson-checks label::after { content: counter(m); order: -1; min-width: 14px;
 .method-read li { display: flex; gap: 10px; align-items: center; }
 .method-read svg { color: var(--orange); flex: none; }
 @media (max-width: 760px) { .method-read { grid-template-columns: 1fr; } }
+/* Drawn book covers */
+.book { position: relative; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; width: 120px; height: 170px; padding: 16px 12px 14px 20px; border-radius: 4px 10px 10px 4px; box-shadow: 0 14px 28px -14px rgba(26, 26, 24, 0.55), inset 0 0 0 1px rgba(26, 26, 24, 0.06); flex: none; transition: transform 0.4s var(--ease); }
+.book-spine { position: absolute; inset: 0 auto 0 0; width: 8px; border-radius: 4px 0 0 4px; background: rgba(0, 0, 0, 0.18); }
+.book strong { font: 800 1.02rem/1.08 var(--head); letter-spacing: -0.02em; }
+.book em { font-style: normal; font-size: 0.66rem; line-height: 1.25; opacity: 0.8; }
+.book-lg { width: 132px; height: 188px; margin-bottom: 22px; }
+.book-lg strong { font-size: 1.15rem; }
+.book-ink { background: var(--ink); color: var(--cream); }
+.book-orange { background: var(--orange); color: var(--ink); }
+.book-cream { background: #fffaf0; color: var(--ink); border: 1px solid var(--line); }
+.book-sand { background: #e9dfcc; color: var(--ink); }
+.method-card:hover .book, .shelf-book:hover .book { transform: rotate(-3deg) translateY(-4px); }
+.shelf-group { margin-top: 34px; }
+.shelf-title { font: 700 0.8rem var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-deep); margin: 0 0 16px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+.shelf-book { display: flex; gap: 22px; align-items: flex-start; padding: 24px; border-radius: 22px; background: var(--white); border: 1px solid var(--line); }
+.shelf-book h4 { font: 800 1.2rem var(--head); letter-spacing: -0.02em; margin: 0 0 2px; }
+.shelf-book p { margin: 0 0 10px; }
+.shelf-use { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; font-size: 0.92rem; }
+.shelf-use svg { color: var(--orange); flex: none; margin-top: 4px; }
+.habit-tools { display: grid; gap: 14px; }
+.habit-tool { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px 30px; }
+.habit-tool h3 { font: 800 1.25rem var(--head); letter-spacing: -0.02em; margin: 0 0 4px; }
+.habit-tool > p { margin: 0; }
+.habit-logos { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: flex-end; }
+@media (max-width: 900px) { .habit-tool { grid-template-columns: 1fr; gap: 12px; } .habit-logos { justify-content: flex-start; } .shelf { grid-template-columns: 1fr; } }
