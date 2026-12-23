@@ -27,7 +27,7 @@ Orange `#E8602C` · near-black `#1A1A18` · cream `#F5F1E8` · fonts: Inter Tigh
 | posts/post-6-falcon.png | Arabic post: the Falcon Shipping story | 1080×1350 (4:5) |
 | posts/post-7-build-sprint.png | Arabic post: the two-day Build Sprint | 1080×1350 (4:5) |
 | posts/post-8-founder.png | Arabic post: who's behind Miller | 1080×1350 (4:5) |
-| reel/miller-reel-ar.mp4 | Arabic reel, no sound: add the voice-over from `reel/script.md` | 1080×1920, 41 s; `reel/scene-*.png` are stills (use scene-3 as the cover) |
+| reel/miller-reel-ar.mp4 | Arabic reel, no sound: add the voice-over from `reel/script.md` | 1080×1920, 26 s; `reel/scene-*.png` are stills (use scene-2 as the cover) |
 | instagram-story.png | Instagram story or highlight | 1080×1920 |
 
 Instagram has no cover photo: pin the post, and use the story for a highlight.
