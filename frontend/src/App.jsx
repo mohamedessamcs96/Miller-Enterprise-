@@ -11,6 +11,7 @@ import Work from './pages/Work.jsx'
 import About from './pages/About.jsx'
 import Book from './pages/Book.jsx'
 import { MyProjects, SignIn } from './pages/Account.jsx'
+import Method from './pages/Method.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/demos" element={<Navigate to="/work" replace />} />
           <Route path="/learn" element={<Navigate to="/workshops" replace />} />
           <Route path="/about" element={<Page><About /></Page>} />
+          <Route path="/method" element={<Page><Method /></Page>} />
           <Route path="/book" element={<Page><Book /></Page>} />
           <Route path="/signin" element={<Page><SignIn /></Page>} />
           <Route path="/register" element={<Navigate to="/signin" replace />} />

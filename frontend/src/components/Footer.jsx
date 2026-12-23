@@ -15,6 +15,7 @@ export default function Footer() {
         </div>
         <nav className="footer-links" aria-label="Footer">
           {NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}
+          <Link to="/method">How we teach</Link>
           <Link to="/book">Book a call</Link>
         </nav>
         <div className="footer-contact">
