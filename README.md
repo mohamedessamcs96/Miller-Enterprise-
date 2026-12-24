@@ -29,6 +29,10 @@ npm install
 
 ## Run it
 
+The local development runner requires Node.js/npm and the frontend dependencies
+installed with `npm install`. If port 8000 is occupied, choose another backend
+port with `BACKEND_PORT=8001`.
+
 ```bash
 ./dev.sh                     # site: http://localhost:5173   admin: http://localhost:5173/admin/
 BACKEND_PORT=8001 ./dev.sh   # if port 8000 is taken

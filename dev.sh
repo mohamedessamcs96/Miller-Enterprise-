@@ -4,9 +4,4 @@
 #        BACKEND_PORT=8001 ./dev.sh
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-PORT="${BACKEND_PORT:-8000}"
-
-(cd "$ROOT/backend" && .venv/bin/python manage.py runserver "$PORT") &
-DJANGO=$!
-trap 'kill $DJANGO 2>/dev/null' EXIT
-cd "$ROOT/frontend" && BACKEND_URL="http://127.0.0.1:$PORT" npm run dev
+exec "$ROOT/scripts/run.sh"
