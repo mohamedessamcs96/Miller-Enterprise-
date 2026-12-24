@@ -37,7 +37,7 @@ const posts = [
       <div class="h" style="font-size:70px;line-height:1.3;margin-top:36px">فريق شركة شحن بنى<br>نظام إدارة الأسطول كله..</div>
       <div class="h o" style="font-size:70px;line-height:1.3">بنفسه.</div>
       <div style="margin-top:40px;display:grid;grid-template-columns:400px 1fr;gap:34px;align-items:center">
-        <div style="height:416px;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(26,26,24,.18)"><img src="${photo('frontend/public/work/falcon-shipping.jpg')}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
+        <div style="height:416px;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(26,26,24,.18)"><img src="${photo('frontend/public/work/falcon-shipping.jpg')}" style="width:100%;height:100%;object-fit:cover;object-position:right center"></div>
         <div>
           <div style="font:600 30px/1.65 Cairo;color:${MUTED}">مكان واحد لكل سفينة:</div>
           <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px">
