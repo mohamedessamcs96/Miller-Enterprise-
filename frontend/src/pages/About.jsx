@@ -6,6 +6,7 @@ import BookCTA from '../components/BookCTA.jsx'
 import Icon from '../components/Icon.jsx'
 import { Reveal, Stagger } from '../components/Reveal.jsx'
 import { item } from '../motion.js'
+import { PROJECTS } from '../data/projects.js'
 import { MillerMark } from '../components/Logo.jsx'
 
 function CountUp({ to, suffix = '' }) {
@@ -113,6 +114,23 @@ export default function About() {
             <a className="link-arrow" href="https://www.linkedin.com/in/mhmdessam96/" target="_blank" rel="noreferrer">LinkedIn <Icon name="arrow" size={16} /></a>
           </div>
         </Reveal>
+      </section>
+
+      <section className="container section-tight" id="projects">
+        <Reveal className="section-head">
+          <p className="eyebrow">My work</p>
+          <h2>Projects I've built</h2>
+        </Reveal>
+        <div className="grid grid-3">
+          {PROJECTS.map((p) => (
+            <article key={p.name} className="project">
+              <p className="small muted">{p.year} · {p.at}</p>
+              <h3>{p.name}</h3>
+              <p className="muted">{p.text}</p>
+              {p.url && <a className="link-arrow" href={p.url} target="_blank" rel="noreferrer">{new URL(p.url).hostname.replace('www.', '')} <Icon name="arrow" size={16} /></a>}
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="container section-tight">

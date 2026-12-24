@@ -688,3 +688,12 @@ ol.milson-checks label::after { content: counter(m); order: -1; min-width: 14px;
 .habit-tool > p { margin: 0; }
 .habit-logos { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: flex-end; }
 @media (max-width: 900px) { .habit-tool { grid-template-columns: 1fr; gap: 12px; } .habit-logos { justify-content: flex-start; } .shelf { grid-template-columns: 1fr; } }
+
+/* Projects on About, and Miller's prototypes on Work and Home */
+.project, .build { background: #fff; border: 1px solid rgba(26,26,24,.1); border-radius: 20px; }
+.project { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
+.project .link-arrow { margin-top: auto; }
+.build { overflow: hidden; }
+.build img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.build-body { padding: 24px; display: grid; gap: 8px; }
+.build-headline { font-weight: 600; }

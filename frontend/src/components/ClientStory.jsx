@@ -4,6 +4,9 @@ import Icon from './Icon.jsx'
 import { ApiError, Skeleton } from './Status.jsx'
 import { useApi } from '../api.js'
 
+// Only .com sites are clickable.
+const dotCom = (url) => (/^https?:\/\/[^/]+\.com(\/|$)/.test(url || '') ? url : undefined)
+
 /** Solutions that clients' non-technical teams built with Miller's training. */
 export default function ClientStories({ eyebrow = 'Our work' }) {
   const { data, loading, error } = useApi('/stories/')
@@ -37,14 +40,14 @@ export default function ClientStories({ eyebrow = 'Our work' }) {
                 </motion.li>
               ))}
             </ul>
-            {s.url && (
-              <a className="btn btn-orange btn-sm" href={s.url} target="_blank" rel="noreferrer">
+            {dotCom(s.url) && (
+              <a className="btn btn-orange btn-sm" href={dotCom(s.url)} target="_blank" rel="noreferrer">
                 See what their team built <Icon name="arrow" size={16} />
               </a>
             )}
           </div>
           {s.image && (
-            <motion.a className="story-shot" href={s.url || undefined} target="_blank" rel="noreferrer"
+            <motion.a className="story-shot" href={dotCom(s.url)} target="_blank" rel="noreferrer"
               initial={{ opacity: 0, y: 40, rotate: 2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -8, rotate: -1 }}>

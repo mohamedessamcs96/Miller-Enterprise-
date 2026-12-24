@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { HERE, O, OD, INK, CREAM, PAPER, MUTED, SOFT, LINE, SITE, lockup, mark, scene, shade, photo, browser, load } from './kit.mjs'
 
+const { PROJECTS, BUILDS } = await import('../frontend/src/data/projects.js')
 const OUT = path.join(HERE, 'profile')
 const W = 794, H = 1123 // A4 at 96 dpi
 const BOOK = `https://${SITE}/book`
@@ -140,8 +141,21 @@ const proof = page(4, PAPER, `
       <div style="border-top:3px solid ${i === 0 ? O : LINE};padding-top:10px"><div style="font:600 10.5px 'IBM Plex Mono';color:${O}">STEP ${i + 1}</div><h3 style="margin-top:4px">${t}</h3><p class="muted" style="margin-top:4px;font-size:11.5px">${d}</p></div>`).join('')}
   </div>`)
 
-// Page 5: the founder and the next step.
-const founder = page(5, PAPER, `
+// Page 5: projects.
+const work = page(5, PAPER, `
+  ${eyebrow('Selected work')}
+  ${h2('Products we prototyped, and projects our founder has built.')}
+  <div class="grid2" style="margin-top:18px">
+    ${BUILDS.map((x) => `<div class="card" style="padding:0;overflow:hidden"><img src="${photo('frontend/public' + x.image).replace('image/jpeg', 'image/png')}" style="width:100%;height:196px;object-fit:cover;object-position:top;display:block"><div style="padding:10px 14px"><div class="eb">${x.tag}</div><h3 style="margin-top:4px">${x.name}</h3><p class="muted" style="font-size:11px;margin-top:4px">${x.text}</p></div></div>`).join('')}
+  </div>
+  <p class="muted" style="font-size:9.5px;margin-top:5px">Pictures are illustrations with sample data.</p>
+  <div style="margin-top:20px">${eyebrow('Founder\'s projects')}</div>
+  <table style="margin-top:8px">
+    ${PROJECTS.filter((x) => !BUILDS.some((b) => b.name === x.name)).map((x) => `<tr><td style="width:185px;padding:3px 8px"><b>${x.url ? `<a href="${x.url}" style="color:${OD}">${x.name} ↗</a>` : x.name}</b><div class="muted" style="font-size:9.5px">${x.year} · ${x.at}</div></td><td style="padding:3px 8px;font-size:10.5px">${x.text}</td></tr>`).join('')}
+  </table>`)
+
+// Page 6: the founder and the next step.
+const founder = page(6, PAPER, `
   ${eyebrow('The founder')}
   <div style="display:grid;grid-template-columns:230px 1fr;gap:26px;margin-top:12px">
     <img src="${photo('frontend/public/about/mohamed.jpg')}" style="width:100%;height:300px;object-fit:cover;object-position:50% 18%;border-radius:16px;display:block">
@@ -168,7 +182,7 @@ const founder = page(5, PAPER, `
   </div>`)
 
 fs.mkdirSync(OUT, { recursive: true })
-const pages = [cover, why, programs, proof, founder]
+const pages = [cover, why, programs, proof, work, founder]
 const b = await browser()
 const p = await b.newPage()
 await load(p, W, H, pages.join(''), { dir: 'ltr', lang: 'en', css })

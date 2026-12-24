@@ -10,6 +10,7 @@ import Card from '../components/Card.jsx'
 import Icon from '../components/Icon.jsx'
 import BookCTA from '../components/BookCTA.jsx'
 import ClientStories from '../components/ClientStory.jsx'
+import MillerBuilds from '../components/MillerBuilds.jsx'
 import { Reveal, Stagger, WordsIn } from '../components/Reveal.jsx'
 import { item } from '../motion.js'
 import { ApiError, Skeleton } from '../components/Status.jsx'
@@ -281,6 +282,7 @@ export default function Home() {
       <WeTeach />
       <MeetMiller />
       <ClientStories eyebrow="Our work" />
+      <MillerBuilds />
       <ServicesPreview />
       <Ladder />
       <BookCTA />
